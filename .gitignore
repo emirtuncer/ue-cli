@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# project-specific extras, kept local
+uegrip.py
+skill/local.md

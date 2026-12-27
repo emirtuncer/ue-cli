@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "ue-cli Procedural Vegetation bridge",
+	"Description": "Runs a Procedural Vegetation (PVE) graph in the editor and exports what feeds one of its Export nodes as a plain (non-Nanite) static mesh, for the ue CLI (`ue pve ...`). The PVE editor's own exporter is private.",
+	"Category": "Editor",
+	"CreatedBy": "ue-cli",
+	"CanContainContent": false,
+	"EnabledByDefault": true,
+	"Modules": [
+		{
+			"Name": "UECliPVE",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit",
+			"PlatformAllowList": [ "Win64", "Mac", "Linux" ]
+		}
+	],
+	"Plugins": [
+		{ "Name": "PCG", "Enabled": true },
+		{ "Name": "ProceduralVegetationEditor", "Enabled": true },
+		{ "Name": "PlanarCut", "Enabled": true }
+	]
+}

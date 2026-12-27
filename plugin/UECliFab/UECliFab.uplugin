@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "ue-cli Fab bridge",
+	"Description": "Exposes the engine Fab plugin's add-to-project path (UFabBrowserApi, called via reflection) to Python for the ue CLI (`ue fab ...`).",
+	"Category": "Editor",
+	"CreatedBy": "ue-cli",
+	"CanContainContent": false,
+	"EnabledByDefault": true,
+	"Modules": [
+		{
+			"Name": "UECliFab",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit",
+			"PlatformAllowList": [ "Win64", "Mac", "Linux" ]
+		}
+	]
+}
