@@ -23,3 +23,6 @@ never printed/logged/saved). Endpoints: `/i/listings/search|<uid>|<uid>/asset-fo
 `POST /e/artifacts/<artifactId>/manifest` (launcher API). `plugin/UECliFab` is a tiny editor plugin
 (`ue fab setup` copies it to `<Project>/Plugins`, then build) that calls `UFabBrowserApi::AddToProject` /
 `InstallToProject` by reflection, since those UFUNCTIONs are not Python-visible. Claiming items is manual.
+
+## License
+MIT, see [LICENSE](LICENSE).
