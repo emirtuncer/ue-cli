@@ -114,7 +114,7 @@ def _account_id(token):
 # ---------------------------------------------------------------- HTTP
 def _http(method, url, token=None, body=None, timeout=30):
     s = urllib.parse.urlsplit(url)
-    url = FAB + s.path + (f"?{s.query}" if s.query else "")  # always fab.com, also for a "next" link from a reply: the token goes along
+    url = FAB + "/" + s.path.lstrip("/") + (f"?{s.query}" if s.query else "")  # always fab.com, also for a "next" link from a reply: the token goes along
     h = {"Accept": "application/json", "User-Agent": UA}
     data = None
     if body is not None:

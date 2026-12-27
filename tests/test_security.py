@@ -11,6 +11,12 @@ for url in ("/i/x?a=1", "http://evil.example/i/x?a=1"):  # the token only ever g
     assert req.full_url == "https://www.fab.com/i/x?a=1", req.full_url
     assert "Authorization" not in req.headers and req.unredirected_hdrs["Authorization"] == "Bearer TOK"
 
+for url in (".evil.example/x", "https:.evil.example/x", "@evil.example/x", ":pw@evil.example/x", "//evil.example/x", "https:////evil.example/x"):
+    with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b"{}")) as m:
+        uefab._http("GET", url, "TOK")
+    req = m.call_args[0][0]
+    assert (req.type, req.host) == ("https", "www.fab.com"), (url, req.full_url)
+
 args = dict(restart=False, open=None, stop_pie=False, save=False, discard=False)
 with mock.patch.object(ue, "_user_editors", return_value=[]), mock.patch("subprocess.run") as run:
     run.return_value = mock.Mock(stdout="", stderr="", returncode=0)
