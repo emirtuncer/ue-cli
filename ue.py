@@ -66,6 +66,7 @@ DEFAULT_MAP = os.environ.get("UE_MAP") or _cfg().get("map")  # None = the projec
 HOME = pathlib.Path(os.environ.get("UE_CLI_HOME", str(pathlib.Path.home() / ".ue-cli")))
 RUNS = HOME / "runs"
 HERE = pathlib.Path(__file__).resolve().parent
+SYS32 = pathlib.Path(os.environ.get("SystemRoot") or "C:/Windows") / "System32"  # full paths: a bare name would run an .exe planted in the current folder
 PYREMOTE = ENGINE / "Engine/Plugins/Experimental/PythonScriptPlugin/Content/Python"
 EXE = ENGINE / "Engine/Binaries/Win64/UnrealEditor.exe"
 EXE_CMD = ENGINE / "Engine/Binaries/Win64/UnrealEditor-Cmd.exe"
@@ -80,7 +81,7 @@ def editors():
     ps = ("Get-CimInstance Win32_Process -Filter \"Name like 'UnrealEditor%'\" | "
           "Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress")
     try:
-        out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=20).stdout.strip()
+        out = subprocess.run([str(SYS32 / "WindowsPowerShell/v1.0/powershell.exe"), "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=20).stdout.strip()
     except Exception:
         return []
     if not out:
@@ -101,7 +102,7 @@ def editors():
 
 
 def kill(pid):
-    subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+    subprocess.run([str(SYS32 / "taskkill.exe"), "/F", "/T", "/PID", str(pid)], capture_output=True)
 
 
 # ---------------------------------------------------------------- live connection
@@ -636,7 +637,7 @@ def cmd_shot(a):
             time.sleep(0.5)
         print("screenshot not written in time (Shot showui)")
         return TIMEOUT
-    rc = run_script(f"import unreal\nunreal.AutomationLibrary.take_high_res_screenshot({a.width}, {a.height}, r'{out}')\n",
+    rc = run_script(f"import unreal\nunreal.AutomationLibrary.take_high_res_screenshot({a.width}, {a.height}, {str(out)!r})\n",
                     "shot.py", "live", 120, {}, True, False, 5)
     if rc != OK:
         return rc
@@ -740,6 +741,11 @@ def _open(map_path, timeout=600):
 
 def cmd_build(a):
     """Build the editor target with UBT. With --restart: close the editor safely, build, reopen it on the same map."""
+    target = a.target or PROJECT.stem + "Editor"
+    # Build.bat goes through cmd.exe, which would run what follows a & or | in an argument
+    if not re.fullmatch(r"\w+", target) or not re.fullmatch(r"\w+", a.config) or re.search(r'[&|<>^%!"]', str(PROJECT)):
+        print(f"refused: unsafe target, config or project path for Build.bat: {target} {a.config} {PROJECT}")
+        return REFUSED
     reopen = None
     if _user_editors():
         if not a.restart:
@@ -748,7 +754,6 @@ def cmd_build(a):
         code, reopen = close_editor(a.stop_pie, a.save, a.discard)
         if code != OK:
             return code
-    target = a.target or PROJECT.stem + "Editor"
     bat = ENGINE / "Engine/Build/BatchFiles/Build.bat"
     t0 = time.time()
     p = subprocess.run([str(bat), target, "Win64", a.config, f"-Project={PROJECT}", "-WaitMutex"], capture_output=True, text=True, errors="replace")

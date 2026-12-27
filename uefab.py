@@ -113,18 +113,19 @@ def _account_id(token):
 
 # ---------------------------------------------------------------- HTTP
 def _http(method, url, token=None, body=None, timeout=30):
-    if not url.startswith("http"):
-        url = FAB + url
+    s = urllib.parse.urlsplit(url)
+    url = FAB + s.path + (f"?{s.query}" if s.query else "")  # always fab.com, also for a "next" link from a reply: the token goes along
     h = {"Accept": "application/json", "User-Agent": UA}
-    if token:
-        h["Authorization"] = "Bearer " + token
     data = None
     if body is not None:
         data = json.dumps(body).encode()
         h["Content-Type"] = "application/json"
-    path = urllib.parse.urlsplit(url).path
+    path = s.path
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    if token:
+        req.add_unredirected_header("Authorization", "Bearer " + token)
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=data, method=method, headers=h), timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             raw = r.read()
     except urllib.error.HTTPError as e:
         raw = e.read() or b""
